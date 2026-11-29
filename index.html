@@ -14,7 +14,7 @@
 <title>Your move, Safaa</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4efe3;--ink:#121212;--soft:#8a8272;--gold:#b98a2b}
+:root{--bs:min(calc(100vw - 56px),calc(100dvh - 400px),420px);--bg:#f4efe3;--ink:#121212;--soft:#8a8272;--gold:#b98a2b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0e0c;--ink:#f1ead8;--soft:#8f8777;--gold:#d3a63e}}
 :root[data-theme="dark"]{--bg:#0f0e0c;--ink:#f1ead8;--soft:#8f8777;--gold:#d3a63e}
 *{box-sizing:border-box}
@@ -29,11 +29,18 @@ h1{font-size:28px;font-weight:900;margin:3px 0 0;letter-spacing:-.5px}
 .ar{display:inline-block;font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:58px;line-height:1.25;color:transparent;-webkit-text-stroke:1.2px var(--gold);background:linear-gradient(to left,var(--gold) var(--p,0%),transparent var(--p,0%));-webkit-background-clip:text;background-clip:text}
 .ar.done{-webkit-text-stroke:0;color:var(--gold);background:none;text-shadow:3px 2px 0 var(--ink);animation:g 1.2s}
 @keyframes g{from{opacity:0;transform:scale(.9)}}
-.pl{flex:none;display:flex;align-items:center;gap:12px;border:2px solid var(--gold);padding:7px 12px;max-width:330px;width:100%;margin:2px auto 10px;text-align:left}
-#pb{width:34px;height:34px;border-radius:50%;border:0;background:var(--gold);color:var(--bg);font-size:13px;cursor:pointer;flex:none;padding:0;-webkit-appearance:none;appearance:none}
-.pt{flex:1;min-width:0}.pn{font-size:12px;font-style:italic}
-.bar{height:6px;background:rgba(185,138,43,.3);margin-top:5px;cursor:pointer}
-.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.pl{flex:none;display:flex;align-items:center;gap:12px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:3px;padding:8px 14px 8px 10px;width:calc(var(--bs) + 16px);margin:4px auto 14px;text-align:left}
+#pb{width:38px;height:38px;border-radius:50%;border:0;background:var(--gold);color:var(--bg);font-size:13px;cursor:pointer;flex:none;padding:0;-webkit-appearance:none;appearance:none}
+.pt{flex:1;min-width:0}
+.pn{display:flex;align-items:baseline;gap:8px}
+.pn b{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:900}
+.pn span{font-style:italic;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn em{font-size:11px;color:var(--soft);font-style:normal;font-variant-numeric:tabular-nums}
+.bar{position:relative;height:18px;cursor:pointer}
+.bar::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:rgba(185,138,43,.35)}
+.bar i{position:absolute;left:0;top:8px;height:2px;width:0;background:var(--gold)}
+.bar i::after{content:"✦";position:absolute;right:-6px;top:-7px;font-size:13px;line-height:1;color:var(--gold)}
+@media (max-height:700px){.pn{gap:6px}.pn b{font-size:9px;letter-spacing:.12em}.pn em{display:none}}
 .frame{flex:none;margin:0 auto;padding:6px;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:3px;--bs:min(calc(100vw - 56px),calc(100dvh - 400px),420px);width:calc(var(--bs) + 16px)}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));border:3px solid var(--ink);width:100%;aspect-ratio:1}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)/5*.62);min-height:0;overflow:hidden;line-height:1;border:0;padding:0;margin:0;border-radius:0;-webkit-appearance:none;appearance:none;background:var(--bg);font-family:'DejaVu Sans',sans-serif;color:var(--ink);cursor:default;user-select:none}
@@ -106,7 +113,7 @@ body.finale .btn{padding:14px 18px}
 <div class="tt"><div class="date">30 · 11</div><h1>Your move,</h1><span class="ar" id="nm" lang="ar">صفاء</span></div>
 <span class="pc" id="qn" role="button" aria-label="queen" style="cursor:pointer">&#9819;&#xFE0E;</span>
 </div>
-<div class="pl"><button id="pb" aria-label="Play">&#9654;&#xFE0E;</button><div class="pt"><div class="pn">&#9834; Fairouz &middot; Ayyam El Eid</div><div class="bar" id="bar"><i id="pf"></i></div></div></div>
+<div class="pl"><button id="pb" aria-label="Play">&#9654;&#xFE0E;</button><div class="pt"><div class="pn"><b>Fairouz</b><span>Ayyam El Eid</span><em id="tm">0:00</em></div><div class="bar" id="bar"><i id="pf"></i></div></div></div>
 <audio id="au" preload="none" src="Aiam%20Al%20Eid.mp3"></audio>
 <div class="frame"><div class="board" id="b"></div></div>
 <p class="st" id="h">Press play, then tap a golden dot.</p>
@@ -190,7 +197,7 @@ var au=document.getElementById('au'),pb=document.getElementById('pb'),pf=documen
 pb.onclick=function(){if(au.paused){au.play()}else{au.pause()}};
 au.onplay=function(){played=true;pb.classList.remove('nudge');pb.innerHTML='&#10074;&#10074;'};
 au.onpause=function(){pb.innerHTML='&#9654;&#xFE0E;'};
-au.ontimeupdate=function(){if(au.duration)pf.style.width=(au.currentTime/au.duration*100)+'%'};
+au.ontimeupdate=function(){if(au.duration)pf.style.width=(au.currentTime/au.duration*100)+'%';var s=Math.floor(au.currentTime);document.getElementById('tm').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)};
 document.getElementById('qn').onclick=secret;
 document.getElementById('bar').onclick=function(e){var r=this.getBoundingClientRect();if(au.duration)au.currentTime=(e.clientX-r.left)/r.width*au.duration};
 </script>
