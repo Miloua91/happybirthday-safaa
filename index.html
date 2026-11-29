@@ -93,7 +93,7 @@ b.appendChild(s)}}
 function down(){pn.scrollTo({top:pn.scrollHeight,behavior:'smooth'})}
 function go(j){seen[pos]=1;pos=j;var d=document.createElement('div');
 d.className='m';d.textContent=M[step];document.getElementById('msgs').appendChild(d);
-step++;prog();document.getElementById('h').textContent=step<M.length?(M.length-step)+' jumps left…':'Your name, complete.';
+step++;prog();document.getElementById('h').textContent=step<M.length?(M.length-step)+' jumps left…':'That’s all of you 🤍';
 down();
 if(step===M.length)setTimeout(function(){document.getElementById('end').style.display='block';down()},1500);
 draw()}
