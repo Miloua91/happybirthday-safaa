@@ -71,6 +71,32 @@ h1{font-size:28px;font-weight:900;margin:3px 0 0;letter-spacing:-.5px}
 #pb.nudge{animation:nd 1s 4}
 @keyframes nd{0%,100%{box-shadow:0 0 0 0 rgba(185,138,43,.7)}50%{box-shadow:0 0 0 12px rgba(185,138,43,0);transform:scale(1.12)}}
 .fin{font-size:13px;font-style:italic;color:var(--soft);margin:14px 0 0}
+#list{display:none;margin-top:auto;margin-bottom:auto}
+#list .m{opacity:1;animation:none}
+#again,.back{display:none;font-size:14px;font-style:italic;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px}
+.back{display:inline-block;margin-top:2px}
+.fp{display:none;justify-content:center;gap:18px;margin-bottom:10px}
+.fp .pc{font-size:44px}
+#end.show{animation:ef 1s}
+.frame{transition:opacity .6s}.st{transition:opacity .6s}
+@keyframes ef{from{opacity:0;transform:translateY(8px)}}
+/* phones: one message at a time, centred in the free space; finale takes over the board's space */
+@media (max-width:600px){
+#panel{display:flex;flex-direction:column;-webkit-mask-image:none;mask-image:none}
+#msgs,#end{margin-top:auto;margin-bottom:auto}
+body.finale .frame,body.finale .st,body.finale .top,body.finale #msgs{display:none}
+.frame.fade,.st.fade{opacity:0}
+.m.old{display:none}
+body.finale #again{display:inline-block}
+body.reread #end{display:none!important}
+body.reread #list{display:block}
+body.finale #end{border-top:0;padding-top:0}
+body.finale .fp{display:flex}
+body.finale #end h2{font-size:32px;margin-bottom:4px}
+body.finale #end .ar{font-size:84px;line-height:1.2}
+body.finale #end p{font-size:18px;line-height:1.55;margin-bottom:14px}
+body.finale .btn{padding:14px 18px}
+}
 @media (prefers-reduced-motion:reduce){.sq b.land,.ring,.sq.go::after{animation:none}}
 </style>
 </head>
@@ -85,16 +111,20 @@ h1{font-size:28px;font-weight:900;margin:3px 0 0;letter-spacing:-.5px}
 <div class="frame"><div class="board" id="b"></div></div>
 <p class="st" id="h">Press play, then tap a golden dot.</p>
 <div id="panel">
-<div id="msgs"><div class="m first">The knight is the only piece that never moves straight. Each jump brings her name to life.</div></div>
+<div id="msgs"><div class="m first">The knight is the only piece that never moves straight. Each jump brings your name to life.</div></div>
 <section id="end">
+<div class="fp" aria-hidden="true"><span class="pc b">&#9818;&#xFE0E;</span><span class="pc">&#9819;&#xFE0E;</span></div>
 <h2>Happy birthday,<br><span class="ar done" lang="ar">صفاء</span></h2>
 <p>I never thought we’d get this close. I’m so glad I found you, and that I sent you that DM. I hope to be part of many more of your birthdays.</p>
 <a class="btn" href="https://ig.me/m/miloua191" target="_blank" rel="noopener">Your move 😉</a>
 <p class="fin">Saved for next year ✦</p>
+<a id="again" role="button" href="#">Read them again</a>
 </section>
+<section id="list"><div id="lm"></div><a class="back" id="back" role="button" href="#">Back</a></section>
 </div>
 <script>
 var N=5,pos=0,step=0,seen={},busy=false,landed=false,facing=1;
+function mob(){return window.matchMedia&&matchMedia('(max-width:600px)').matches}
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 var M=["Smart. You have a way of seeing things that most people don’t. And I think you know exactly how smart you are.",
 "Your smile. I don’t know how you do it, but it radiates, and it could turn an ordinary, terrible day into a good one.",
@@ -115,12 +145,16 @@ if(i===pos&&!flying){var k=document.createElement('b');k.textContent='\u265E\uFE
 if(ok.indexOf(i)>-1)(function(j){s.onclick=function(){go(j)}})(i);
 b.appendChild(s)}}
 function down(){pn.scrollTo({top:pn.scrollHeight,behavior:'smooth'})}
+function showEnd(){var e=document.getElementById('end');
+if(mob()){fm.classList.add('fade');document.getElementById('h').classList.add('fade');
+setTimeout(function(){document.body.classList.add('finale');e.style.display='block';e.className='show';pn.scrollTo({top:0})},650)}
+else{e.style.display='block';down()}}
 function land(j,nf){
 seen[pos]=1;pos=j;facing=nf;
-var d=document.createElement('div');d.className='m';d.textContent=M[step];document.getElementById('msgs').appendChild(d);
+var ms=document.getElementById('msgs'),d=document.createElement('div');d.className='m';d.textContent=M[step];if(mob())Array.prototype.forEach.call(ms.children,function(c){c.classList.add('old')});ms.appendChild(d);
 step++;prog();document.getElementById('h').textContent=stText();
-nudge();down();if(step===M.length)sparks();
-if(step===M.length)setTimeout(function(){document.getElementById('end').style.display='block';down()},1500);
+nudge();if(mob())pn.scrollTo({top:0});else down();if(step===M.length)sparks();
+if(step===M.length)setTimeout(showEnd,mob()?5000:1500);
 landed=true;busy=false;draw();landed=false}
 /* an L-shaped gallop: long leg first, then the short leg, with a lift at the corner,
    a lean into the direction of travel, and a turn to face where it is heading */
@@ -144,6 +178,8 @@ var an=k.animate([
 ],{duration:780,fill:'forwards'});
 an.onfinish=function(){k.remove();land(j,nf)};
 an.oncancel=function(){k.remove();if(busy)land(j,nf)}}
+document.getElementById('again').onclick=function(e){e.preventDefault();var l=document.getElementById('lm');l.innerHTML='';M.forEach(function(t){var d=document.createElement('div');d.className='m';d.textContent=t;l.appendChild(d)});document.body.classList.add('reread');pn.scrollTo({top:0})};
+document.getElementById('back').onclick=function(e){e.preventDefault();document.body.classList.remove('reread');pn.scrollTo({top:0})};
 var played=false,nudged=false,tm,shown=false;
 function nudge(){if(!played&&!nudged){nudged=true;pb.classList.add('nudge');setTimeout(function(){pb.classList.remove('nudge')},4200)}}
 function sparks(){var f=document.querySelector('.frame');for(var i=0;i<22;i++){var s=document.createElement('span');s.className='sp';s.textContent='\u2726';s.style.left=(5+Math.random()*90)+'%';s.style.fontSize=(10+Math.random()*14)+'px';s.style.animationDelay=(Math.random()*.9)+'s';s.style.setProperty('--dx',(Math.random()*40-20)+'px');f.appendChild(s);(function(x){setTimeout(function(){x.remove()},3600)})(s)}}
